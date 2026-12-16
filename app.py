@@ -172,6 +172,164 @@ DEFAULT_VEHICLES = [
 ]
 
 # =========================================================================
+# 3. 資料庫初始化與讀寫操作 (SQLite 多人共用資料庫)
+# =========================================================================
+def get_conn():
+    return sqlite3.connect(DB_PATH, check_same_thread=False)
+
+def init_db():
+    conn = get_conn()
+    cur = conn.cursor()
+    # 公司總覽表
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS companies (
+            id TEXT PRIMARY KEY,
+            name TEXT,
+            short_quota INTEGER,
+            long_quota INTEGER,
+            print_date TEXT
+        )
+    """)
+    # 車輛明細表
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS vehicles (
+            plate TEXT PRIMARY KEY,
+            company_id TEXT,
+            company_name TEXT,
+            type TEXT,
+            ton_seat TEXT,
+            mfg TEXT,
+            quota_status TEXT,
+            plate_status TEXT,
+            change_date TEXT,
+            origin TEXT,
+            mortgage TEXT
+        )
+    """)
+    # 備註與保留狀態表（獨立存放，更新報表時不會被覆蓋）
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS notes (
+            plate TEXT PRIMARY KEY,
+            reserved INTEGER DEFAULT 0,
+            note TEXT DEFAULT '',
+            updated_by TEXT DEFAULT '',
+            updated_at TEXT DEFAULT ''
+        )
+    """)
+
+    # 寫入預設五家公司與車輛資料（若不存在則補入，並更新公司最新清單）
+    for c in DEFAULT_COMPANIES:
+        cur.execute("""
+            INSERT INTO companies (id, name, short_quota, long_quota, print_date)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                short_quota = excluded.short_quota,
+                long_quota = excluded.long_quota,
+                print_date = excluded.print_date
+        """, (c["id"], c["name"], c["short_quota"], c["long_quota"], c["print_date"]))
+
+    for v in DEFAULT_VEHICLES:
+        cur.execute("""
+            INSERT OR IGNORE INTO vehicles
+            (plate, company_id, company_name, type, ton_seat, mfg, quota_status, plate_status, change_date, origin, mortgage)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (v["plate"], v["company_id"], v["company_name"], v["type"], v["ton_seat"],
+              v["mfg"], v["quota_status"], v["plate_status"], v["change_date"], v["origin"], v["mortgage"]))
+
+    conn.commit()
+    conn.close()
+
+def load_all_data():
+    conn = get_conn()
+    companies_df = pd.read_sql_query("SELECT * FROM companies", conn)
+    vehicles_df = pd.read_sql_query("SELECT * FROM vehicles", conn)
+    notes_df = pd.read_sql_query("SELECT * FROM notes", conn)
+    conn.close()
+    return companies_df, vehicles_df, notes_df
+
+def save_notes_changes(edited_df: pd.DataFrame, operator: str):
+    conn = get_conn()
+    cur = conn.cursor()
+    now_str = datetime.now().strftime("%m/%d %H:%M")
+    op_name = operator.strip() if operator.strip() else "未署名同事"
+
+    existing = pd.read_sql_query("SELECT plate, reserved, note FROM notes", conn).set_index("plate").to_dict("index")
+    changed_count = 0
+
+    for _, row in edited_df.iterrows():
+        plate = row["車號"]
+        new_reserved = 1 if bool(row["已保留"]) else 0
+        new_note = str(row["備註"]).strip() if pd.notna(row["備註"]) else ""
+
+        old = existing.get(plate, {"reserved": 0, "note": ""})
+        if int(old["reserved"]) != new_reserved or str(old["note"]).strip() != new_note:
+            cur.execute("""
+                INSERT INTO notes (plate, reserved, note, updated_by, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(plate) DO UPDATE SET
+                    reserved = excluded.reserved,
+                    note = excluded.note,
+                    updated_by = excluded.updated_by,
+                    updated_at = excluded.updated_at
+            """, (plate, new_reserved, new_note, op_name, now_str))
+            changed_count += 1
+
+    conn.commit()
+    conn.close()
+    return changed_count
+
+# =========================================================================
+# 4. 日期換算與法規檢核邏輯
+# =========================================================================
+def parse_roc_date(roc_str: str):
+    if not roc_str or not re.match(r"^\d{6,7}$", str(roc_str)):
+        return None
+    padded = str(roc_str).zfill(7)
+    roc_y = int(padded[:3])
+    m = int(padded[3:5])
+    d = int(padded[5:7])
+    try:
+        return date(roc_y + 1911, m, d)
+    except ValueError:
+        return None
+
+def format_roc_date(roc_str: str):
+    if not roc_str or not re.match(r"^\d{6,7}$", str(roc_str)):
+        return roc_str or "-"
+    padded = str(roc_str).zfill(7)
+    return f"{int(padded[:3])}/{padded[3:5]}/{padded[5:7]}"
+
+def is_released_quota(plate_status: str):
+    if not plate_status:
+        return False
+    if "重領" in plate_status or "新領" in plate_status:
+        return False
+    return ("繳銷" in plate_status) or ("註銷" in plate_status) or ("停駛" in plate_status)
+
+def evaluate_validity(change_date_roc: str, base_dt: date):
+    chg_dt = parse_roc_date(change_date_roc)
+    if not chg_dt:
+        return False, -9999, "-"
+    try:
+        exp_dt = date(chg_dt.year + 3, chg_dt.month, chg_dt.day)
+    except ValueError:
+        exp_dt = date(chg_dt.year + 3, chg_dt.month, 28)
+    days_left = (exp_dt - base_dt).days
+    return (days_left > 0), days_left, exp_dt.strftime("%Y-%m-%d")
+
+def normalize_mfg_input(raw: str):
+    if not raw:
+        return ""
+    digits = re.sub(r"\D", "", raw)
+    if len(digits) == 5:
+        roc_y = int(digits[:3])
+        return f"{roc_y + 1911}{digits[3:5]}"
+    if len(digits) >= 6:
+        return digits[:6]
+    return ""
+
+# =========================================================================
 # 5. PDF 自動解析函式（強化支援各種監理站版面與表格擷取）
 # =========================================================================
 def parse_uploaded_pdf(file_bytes: bytes, filename: str):
