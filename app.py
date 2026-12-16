@@ -12,25 +12,23 @@ try:
 except ImportError:
     HAS_PDFPLUMBER = False
 
-# =========================================================================
-# 1. 頁面基本設定
-# =========================================================================
 st.set_page_config(
     page_title="租賃車額自動配對與多人聯動系統",
     page_icon="🚗",
     layout="wide"
 )
 
-DB_PATH = "quota_shared.db"
+DB_PATH = "rental_quota_shared.db"
 
 # =========================================================================
-# 2. 內建四家公司監理站報表資料 (民國115年12月16日)
+# 2. 內建五家公司監理站報表資料 (民國115年12月16日)
 # =========================================================================
 DEFAULT_COMPANIES = [
     {"id": "50802877", "name": "地然懺路有限公司", "short_quota": 11, "long_quota": 32, "print_date": "1151216"},
     {"id": "50850836", "name": "尚鼎租賃有限公司", "short_quota": 3, "long_quota": 15, "print_date": "1151216"},
     {"id": "53900070", "name": "赫茲國際有限公司", "short_quota": 7, "long_quota": 60, "print_date": "1151216"},
     {"id": "23384513", "name": "赫茲租賃有限公司", "short_quota": 123, "long_quota": 123, "print_date": "1151216"},
+    {"id": "83786580", "name": "赫日國際有限公司", "short_quota": 6, "long_quota": 13, "print_date": "1151216"},
 ]
 
 DEFAULT_VEHICLES = [
@@ -159,192 +157,45 @@ DEFAULT_VEHICLES = [
     {"company_id": "23384513", "company_name": "赫茲租賃有限公司", "plate": "RCZ-2575", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202604", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1150629", "origin": "RCX-5273", "mortgage": "有"},
     {"company_id": "23384513", "company_name": "赫茲租賃有限公司", "plate": "RCZ-2577", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202605", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1150629", "origin": "RDM-0283", "mortgage": "有"},
     {"company_id": "23384513", "company_name": "赫茲租賃有限公司", "plate": "RCZ-2578", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202605", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1150629", "origin": "RDM-3376", "mortgage": "有"},
+
+    # --- 赫日國際有限公司 (10 筆) ---
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5591", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202303", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5590", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202303", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5592", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202303", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5596", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202303", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5593", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202303", "quota_status": "有效", "plate_status": "繳銷", "change_date": "1150127", "origin": "1120026775", "mortgage": ""},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5601", "type": "172-租賃小客車", "ton_seat": "0/7", "mfg": "202304", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5597", "type": "172-租賃小客車", "ton_seat": "0/7", "mfg": "202304", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5602", "type": "172-租賃小客車", "ton_seat": "0/7", "mfg": "202304", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "有"},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5603", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202304", "quota_status": "有效", "plate_status": "繳銷", "change_date": "1150916", "origin": "1120026775", "mortgage": ""},
+    {"company_id": "83786580", "company_name": "赫日國際有限公司", "plate": "RCX-5587", "type": "172-租賃小客車", "ton_seat": "0/5", "mfg": "202304", "quota_status": "有效", "plate_status": "外區新領", "change_date": "1120427", "origin": "1120026775", "mortgage": "無"},
 ]
 
 # =========================================================================
-# 3. SQLite 多人共享資料庫讀寫層（所有連上網頁的同事共用同一份資料）
-# =========================================================================
-def get_conn():
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-def init_db():
-    conn = get_conn()
-    cur = conn.cursor()
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS companies (
-            id TEXT PRIMARY KEY,
-            name TEXT NOT NULL,
-            short_quota INTEGER DEFAULT 0,
-            long_quota INTEGER DEFAULT 0,
-            print_date TEXT DEFAULT ''
-        )
-    """)
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS vehicles (
-            plate TEXT PRIMARY KEY,
-            company_id TEXT,
-            company_name TEXT,
-            type TEXT,
-            ton_seat TEXT,
-            mfg TEXT,
-            quota_status TEXT,
-            plate_status TEXT,
-            change_date TEXT,
-            origin TEXT,
-            mortgage TEXT
-        )
-    """)
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS notes (
-            plate TEXT PRIMARY KEY,
-            reserved INTEGER DEFAULT 0,
-            note TEXT DEFAULT '',
-            updated_by TEXT DEFAULT '',
-            updated_at TEXT DEFAULT ''
-        )
-    """)
-
-    # 若資料庫是空的，寫入初始四家公司資料
-    cur.execute("SELECT COUNT(*) FROM companies")
-    if cur.fetchone()[0] == 0:
-        for c in DEFAULT_COMPANIES:
-            cur.execute(
-                "INSERT INTO companies (id, name, short_quota, long_quota, print_date) VALUES (?, ?, ?, ?, ?)",
-                (c["id"], c["name"], c["short_quota"], c["long_quota"], c["print_date"])
-            )
-        for v in DEFAULT_VEHICLES:
-            cur.execute(
-                """INSERT INTO vehicles
-                   (plate, company_id, company_name, type, ton_seat, mfg, quota_status, plate_status, change_date, origin, mortgage)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (v["plate"], v["company_id"], v["company_name"], v["type"], v["ton_seat"],
-                 v["mfg"], v["quota_status"], v["plate_status"], v["change_date"], v["origin"], v["mortgage"])
-            )
-    conn.commit()
-    conn.close()
-
-
-def load_all_data():
-    conn = get_conn()
-    companies_df = pd.read_sql_query("SELECT * FROM companies", conn)
-    vehicles_df = pd.read_sql_query("SELECT * FROM vehicles", conn)
-    notes_df = pd.read_sql_query("SELECT * FROM notes", conn)
-    conn.close()
-    return companies_df, vehicles_df, notes_df
-
-
-def save_notes_changes(edited_df: pd.DataFrame, operator_name: str):
-    """將表格編輯器中的保留勾選與備註差異寫回共用資料庫"""
-    conn = get_conn()
-    cur = conn.cursor()
-    now_str = datetime.now().strftime("%m/%d %H:%M")
-    who = operator_name.strip() if operator_name.strip() else "未署名同事"
-
-    # 讀取舊狀態以便比對哪些列有實際被修改
-    cur.execute("SELECT plate, reserved, note, updated_by, updated_at FROM notes")
-    old_notes = {row["plate"]: dict(row) for row in cur.fetchall()}
-
-    changed_count = 0
-    for _, row in edited_df.iterrows():
-        plate = row["車號"]
-        new_reserved = 1 if bool(row["已保留"]) else 0
-        new_note = str(row["備註"] or "").strip()
-
-        # 若備註有寫「保留/預訂/給」且原本沒勾選，自動幫忙勾選保留
-        old = old_notes.get(plate, {"reserved": 0, "note": "", "updated_by": "", "updated_at": ""})
-        if new_note and new_reserved == 0 and old["reserved"] == 0:
-            if any(k in new_note for k in ["保留", "預訂", "給"]):
-                new_reserved = 1
-
-        if new_reserved != old["reserved"] or new_note != (old["note"] or ""):
-            cur.execute("""
-                INSERT INTO notes (plate, reserved, note, updated_by, updated_at)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT(plate) DO UPDATE SET
-                    reserved = excluded.reserved,
-                    note = excluded.note,
-                    updated_by = excluded.updated_by,
-                    updated_at = excluded.updated_at
-            """, (plate, new_reserved, new_note, who, now_str))
-            changed_count += 1
-
-    conn.commit()
-    conn.close()
-    return changed_count
-
-
-# =========================================================================
-# 4. 日期換算與法規檢核函式
-# =========================================================================
-def parse_roc_date(roc_str: str):
-    if not roc_str or not re.match(r"^\d{6,7}$", str(roc_str)):
-        return None
-    padded = str(roc_str).zfill(7)
-    roc_year = int(padded[:3])
-    month = int(padded[3:5])
-    day = int(padded[5:7])
-    try:
-        return date(roc_year + 1911, month, day)
-    except ValueError:
-        return None
-
-
-def format_roc_date(roc_str: str) -> str:
-    if not roc_str or not re.match(r"^\d{6,7}$", str(roc_str)):
-        return str(roc_str or "-")
-    padded = str(roc_str).zfill(7)
-    return f"{int(padded[:3])}/{padded[3:5]}/{padded[5:7]}"
-
-
-def is_released_quota(plate_status: str) -> bool:
-    if not plate_status:
-        return False
-    if "重領" in plate_status or "新領" in plate_status:
-        return False
-    return ("繳銷" in plate_status) or ("註銷" in plate_status) or ("停駛" in plate_status)
-
-
-def evaluate_validity(change_date_roc: str, base_date: date):
-    d = parse_roc_date(change_date_roc)
-    if not d:
-        return False, -9999, "-"
-    try:
-        expire_date = date(d.year + 3, d.month, d.day)
-    except ValueError:
-        # 處理閏年 2/29 加 3 年的情況
-        expire_date = date(d.year + 3, d.month, 28)
-    days_left = (expire_date - base_date).days
-    return (days_left > 0), days_left, expire_date.strftime("%Y-%m-%d")
-
-
-def normalize_mfg_input(raw: str) -> str:
-    digits = re.sub(r"\D", "", raw or "")
-    if len(digits) == 5:
-        roc_y = int(digits[:3])
-        return f"{roc_y + 1911}{digits[3:5]}"
-    if len(digits) >= 6:
-        return digits[:6]
-    return ""
-
-
-# =========================================================================
-# 5. PDF 自動解析函式（上傳新報表時更新資料庫並保留備註）
+# 5. PDF 自動解析函式（強化支援各種監理站版面與表格擷取）
 # =========================================================================
 def parse_uploaded_pdf(file_bytes: bytes, filename: str):
     full_text = ""
+    table_rows_text = []
     with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
         for page in pdf.pages:
             txt = page.extract_text() or ""
             full_text += txt + "\n"
+            # 同步抽取表格儲存格，避免欄位文字黏在一起
+            tables = page.extract_tables() or []
+            for tbl in tables:
+                for row in tbl:
+                    clean_cells = [re.sub(r"\s+", " ", (c or "").strip()) for c in row if c and c.strip()]
+                    if clean_cells:
+                        table_rows_text.append(" | ".join(clean_cells))
 
-    comp_name_m = re.search(r"公司名稱[:：]\s*([^\s\n]+)", full_text)
-    comp_id_m = re.search(r"統一編號[:：]\s*(\d{8})", full_text)
-    short_q_m = re.search(r"短租車最多可增加車額度[^:：]*[:：]\s*(\d+)", full_text)
-    long_q_m = re.search(r"長租車最多可增加車額度[^:：]*[:：]\s*(\d+)", full_text)
-    print_d_m = re.search(r"印製時間[:：]\s*(\d{7})", full_text)
+    combined_source = full_text + "\n" + "\n".join(table_rows_text)
+
+    comp_name_m = re.search(r"公司名稱\s*[:：]\s*([^\s\n|]+)", combined_source)
+    comp_id_m = re.search(r"統一編號\s*[:：]\s*(\d{8})", combined_source)
+    short_q_m = re.search(r"短租車最多可增加車額度[^:：]*[:：]\s*(\d+)", combined_source)
+    long_q_m = re.search(r"長租車最多可增加車額度[^:：]*[:：]\s*(\d+)", combined_source)
+    print_d_m = re.search(r"印製時間\s*[:：]\s*(\d{7})", combined_source)
 
     company_name = comp_name_m.group(1) if comp_name_m else filename.replace(".pdf", "").replace(".PDF", "")
     company_id = comp_id_m.group(1) if comp_id_m else f"ID_{abs(hash(company_name)) % 100000000}"
@@ -352,58 +203,58 @@ def parse_uploaded_pdf(file_bytes: bytes, filename: str):
     long_quota = int(long_q_m.group(1)) if long_q_m else 0
     print_date = print_d_m.group(1) if print_d_m else ""
 
-    matches = list(re.finditer(r"\b([A-Z]{2,3}-\d{4})\b", full_text))
+    # 優先逐行解析（每列一筆車號），精準度最高
+    lines = table_rows_text if table_rows_text else full_text.splitlines()
     parsed_vehicles = []
+    seen_plates = set()
 
-    for idx, m in enumerate(matches):
-        plate = m.group(1)
-        start = max(0, m.start() - 25)
-        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(full_text)
-        segment = full_text[start:end]
-
-        # 排除出現在「來歷」欄位的前車號
-        before_ctx = full_text[max(0, m.start() - 60):m.start() + 15]
-        if re.search(r"來歷.*" + re.escape(plate), before_ctx) and any(v["origin"] == plate for v in parsed_vehicles):
+    for line in lines:
+        plate_m = re.search(r"\b([A-Z]{2,3}-\d{4})\b", line)
+        mfg_m = re.search(r"\b(20\d{4})\b", line)
+        chg_m = re.search(r"\b(1[012]\d{5})\b", line)
+        if not (plate_m and mfg_m and chg_m):
             continue
 
-        mfg_m = re.search(r"\b(20\d{4})\b", segment)
-        chg_m = re.search(r"\b(1[012]\d{5})\b", segment)
-        type_m = re.search(r"(172-租賃小客\s*車|276-租賃小客\s*貨車)", segment)
-        ton_m = re.search(r"\b(\d+(?:\.\d+)?/\d+)\b", segment)
+        plate = plate_m.group(1)
+        if plate in seen_plates:
+            continue
+        seen_plates.add(plate)
+
+        type_m = re.search(r"(172-租賃小客\s*車|276-租賃小客\s*貨車)", line)
+        ton_m = re.search(r"\b(\d+(?:\.\d+)?/\d+)\b", line)
 
         plate_status = "本區新領"
-        if "停駛逾期" in segment and "註銷" in segment:
+        if "停駛逾期" in line and "註銷" in line:
             plate_status = "停駛逾期逕行註銷"
-        elif "逕行註銷" in segment:
+        elif "逕行註銷" in line:
             plate_status = "逕行註銷"
-        elif "外站繳銷" in segment and "重領" in segment:
+        elif "外站繳銷" in line and "重領" in line:
             plate_status = "外站繳銷重領"
-        elif "外區繳銷" in segment and "重領" in segment:
+        elif "外區繳銷" in line and "重領" in line:
             plate_status = "外區繳銷重領"
-        elif "繳銷" in segment:
+        elif "繳銷" in line:
             plate_status = "繳銷"
-        elif "外區新領" in segment:
+        elif "外區新領" in line:
             plate_status = "外區新領"
 
-        other_plates = re.findall(r"\b[A-Z]{2,3}-\d{4}\b", segment)
-        doc_m = re.search(r"\b(\d{10})\b", segment)
-        origin = other_plates[1] if len(other_plates) > 1 else (doc_m.group(1) if doc_m else "")
-        mortgage = "有" if re.search(r"\s有(\s|$)", segment) else ("無" if re.search(r"\s無(\s|$)", segment) else "")
+        all_plates_in_line = re.findall(r"\b[A-Z]{2,3}-\d{4}\b", line)
+        doc_m = re.search(r"\b(\d{10})\b", line)
+        origin = all_plates_in_line[1] if len(all_plates_in_line) > 1 else (doc_m.group(1) if doc_m else "")
+        mortgage = "有" if re.search(r"(?:^|\s|\|)有(?:\s|\||$)", line) else ("無" if re.search(r"(?:^|\s|\|)無(?:\s|\||$)", line) else "")
 
-        if mfg_m and chg_m:
-            parsed_vehicles.append({
-                "company_id": company_id,
-                "company_name": company_name,
-                "plate": plate,
-                "type": re.sub(r"\s+", "", type_m.group(1)) if type_m else "172-租賃小客車",
-                "ton_seat": ton_m.group(1) if ton_m else "0/5",
-                "mfg": mfg_m.group(1),
-                "quota_status": "無效" if "無效" in segment else "有效",
-                "plate_status": plate_status,
-                "change_date": chg_m.group(1),
-                "origin": origin,
-                "mortgage": mortgage,
-            })
+        parsed_vehicles.append({
+            "company_id": company_id,
+            "company_name": company_name,
+            "plate": plate,
+            "type": re.sub(r"\s+", "", type_m.group(1)) if type_m else "172-租賃小客車",
+            "ton_seat": ton_m.group(1) if ton_m else "0/5",
+            "mfg": mfg_m.group(1),
+            "quota_status": "無效" if "無效" in line else "有效",
+            "plate_status": plate_status,
+            "change_date": chg_m.group(1),
+            "origin": origin,
+            "mortgage": mortgage,
+        })
 
     return {
         "id": company_id,
